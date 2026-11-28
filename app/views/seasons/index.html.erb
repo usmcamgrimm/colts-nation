@@ -25,7 +25,7 @@
             <%= year %> Regular Season
           </h2>
 
-          <div class="p-6 md:p-2 space-y-6">
+          <div class="p-4 md:p-2 space-y-6">
             <div class="space-y-6">
               <% games.each_with_index do |game, index| %>
                 <% unless index == 0 %>
@@ -35,15 +35,21 @@
                 <div class="py-2 flex flex-col space-y-2 text-base md:text-lg">
 
                   <div class="text-xl font-semibold">
-                    <span class="text-speed-blue">Week <%= game["week"] %></span> • <span class="font-normal"><%= game["gamedate"] %></span>
+                    <span class="text-speed-blue">Week <%= game["week"] %></span>
+                    <% if game["gamedate"].present? %>
+                      • <span class="font-normal"><%= game["gamedate"] %></span>
+                    <% end %>
                   </div>
 
                   <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
 
                     <div class="flex flex-wrap items-center gap-x-2 gap-y-2">
-                      <span class="text-md font-bold px-2.5 py-1">
-                        <%= (game["location"]) == "home" ? "vs" : "@" %>
-                      </span>
+                      <% location = game["location"].to_s.downcase %>
+                      <% if %w[home away].include?(location) %>
+                        <span class="text-md font-bold ps-0 pe-2.5 py-1">
+                          <%= location == "home" ? "vs" : "@" %>
+                        </span>
+                      <% end %>
 
                       <div class="flex items-center gap-3">
                         <% img_src = game["oppimage"] %>
@@ -51,8 +57,10 @@
                           <img src="<%= img_src %>" alt="" class="w-14 h-14 object-contain">
                         <% end %>
                         <span class="font-semibold text-xl"><%= game["oppcity"] %></span>
-                        <span class="font-semibold text-xl pr-4"><%= game["oppname"] %></span>
+                        <span class="font-semibold text-xl pr-6 md:pr-4"><%= game["oppname"] %></span>
                       </div>
+
+                      <span class="basis-full h-0 md:hidden" aria-hidden="true"></span>
 
                       <div class="flex items-center gap-3 font-bold">
                         <% res = game["result"] %>

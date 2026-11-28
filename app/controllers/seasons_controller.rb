@@ -12,6 +12,7 @@ class SeasonsController < ApplicationController
       @seasons = schedule.group_by { |game| game["year"] }
         .sort_by { |year, _| year.to_i }
         .reverse
+        .map { |year, games| [ year, games.sort_by { |game| game["week"].to_i } ] }
     else
       @seasons = []
       error_type = @result&.error || :network_error
