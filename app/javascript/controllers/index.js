@@ -2,3 +2,5 @@
 import { application } from "controllers/application"
 import { eagerLoadControllersFrom } from "@hotwired/stimulus-loading"
 eagerLoadControllersFrom("controllers", application)
+import seasonfilterController from "controllers/season_filter_controller"
+application.register("seasonfilter", seasonfilterController)

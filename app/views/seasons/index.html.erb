@@ -1,67 +1,86 @@
-<div style="max-width: 1000px; width: 100%; margin-left: auto; margin-right: auto;" class="px-4 sm:px-8 lg:px-12 py-8">
+<div data-controller="season-filter" style="max-width: 1000px; width: 100%; margin-left: auto; margin-right: auto;" class="px-4 sm:px-8 lg:px-12 py-8">
 
   <% if @seasons.present? %>
+    <div class="flex flex-col items-start mb-6">
+      <label for="season-year-select" class="text-anvil-black/70">Year</label>
+      <select id="season-year-select"
+              data-season-filter-target="select"
+              data-action="change->season-filter#filter"
+              class="border border-speed-blue rounded ps-1 pe-12 py-2 text-base font-semibold text-speed-blue bg-white">
+        <% @seasons.each_with_index do |(year, _games), idx| %>
+          <option value="<%= year %>" <%= "selected" if idx == 0 %>>
+            <%= year %>
+          </option>
+        <% end %>
+      </select>
+    </div>
+
     <div class="space-y-10">
-      <% @seasons.each do |year, games| %>
-        <h2 class="font-title text-3xl md:text-4xl text-speed-blue mb-8 text-center">
-          <%= year %> Regular Season
-        </h2>
-        <div class="p-6 md:p-2space-y-6">
+      <% @seasons.each_with_index do |(year, games), season_idx| %>
+        <div data-season-filter-target="season"
+             data-year="<%= year %>"
+             class="<%= 'hidden' unless season_idx == 0 %>">
 
-          <div class="space-y-6">
-            <% games.each_with_index do |game, index| %>
-              <% unless index == 0 %>
-                <hr class="border-facemask-gray/45 my-4">
-              <% end %>
+          <h2 class="font-title text-3xl md:text-4xl text-speed-blue mb-8 text-center">
+            <%= year %> Regular Season
+          </h2>
 
-              <div class="py-2 flex flex-col space-y-2 text-base md:text-lg">
+          <div class="p-6 md:p-2 space-y-6">
+            <div class="space-y-6">
+              <% games.each_with_index do |game, index| %>
+                <% unless index == 0 %>
+                  <hr class="border-facemask-gray/45 my-4">
+                <% end %>
 
-                <div class="text-xl font-semibold">
-                  <span class="text-speed-blue">Week <%= game["week"] %></span> • <span class="font-normal"><%= game["gamedate"] %></span>
-                </div>
+                <div class="py-2 flex flex-col space-y-2 text-base md:text-lg">
 
-                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                  <div class="text-xl font-semibold">
+                    <span class="text-speed-blue">Week <%= game["week"] %></span> • <span class="font-normal"><%= game["gamedate"] %></span>
+                  </div>
 
-                  <div class="flex flex-wrap items-center gap-x-2 gap-y-2">
-                    <span class="text-md font-bold px-2.5 py-1">
-                      <%= (game["location"]) == "home" ? "vs" : "@" %>
-                    </span>
+                  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
 
-                    <div class="flex items-center gap-3">
-                      <% img_src = game["oppimage"] %>
-                      <% if img_src.present? %>
-                        <img src="<%= img_src %>" alt="" class="w-14 h-14 object-contain">
-                      <% end %>
-                      <span class="font-semibold text-xl"><%= game["oppcity"] %></span>
-                      <span class="font-semibold text-xl pr-4"><%= game["oppname"] %></span>
-                    </div>
-
-                    <div class="flex items-center gap-3  font-bold">
-                      <% res = game["result"] %>
-                      <span class="<%= res == 'W' ? 'text-green-600' : 'text-red-600' %> text-xl">
-                        <%= res %>
+                    <div class="flex flex-wrap items-center gap-x-2 gap-y-2">
+                      <span class="text-md font-bold px-2.5 py-1">
+                        <%= (game["location"]) == "home" ? "vs" : "@" %>
                       </span>
-                      <span class="font-normal text-xl"><%= game["score"] %></span>
+
+                      <div class="flex items-center gap-3">
+                        <% img_src = game["oppimage"] %>
+                        <% if img_src.present? %>
+                          <img src="<%= img_src %>" alt="" class="w-14 h-14 object-contain">
+                        <% end %>
+                        <span class="font-semibold text-xl"><%= game["oppcity"] %></span>
+                        <span class="font-semibold text-xl pr-4"><%= game["oppname"] %></span>
+                      </div>
+
+                      <div class="flex items-center gap-3 font-bold">
+                        <% res = game["result"] %>
+                        <span class="<%= res == 'W' ? 'text-green-600' : 'text-red-600' %> text-xl">
+                          <%= res %>
+                        </span>
+                        <span class="font-normal text-xl"><%= game["score"] %></span>
+                      </div>
                     </div>
-                  </div>
 
-                  <div class="text-sm md:text-base md:text-right font-medium">
-                  <% map_url = game["map"] %>
-                  <% stadium_name = game["stadium"] %>
+                    <div class="text-sm md:text-base md:text-right font-medium">
+                      <% map_url = game["map"] %>
+                      <% stadium_name = game["stadium"] %>
 
-                  <% if map_url.present? %>
-                    <a href="<%= map_url %>" target="_blank" rel="noopener noreferrer" class="text-xl text-speed-blue hover:underline">
-                      <%= stadium_name %>
-                    </a>
-                  <% else %>
-                    <span class="text-speed-blue text-xl"><%= stadium_name %></span>
-                  <% end %>
+                      <% if map_url.present? %>
+                        <a href="<%= map_url %>" target="_blank" rel="noopener noreferrer" class="text-xl text-speed-blue hover:underline">
+                          <%= stadium_name %>
+                        </a>
+                      <% else %>
+                        <span class="text-speed-blue text-xl"><%= stadium_name %></span>
+                      <% end %>
+                    </div>
+
                   </div>
 
                 </div>
-
-              </div>
-            <% end %>
+              <% end %>
+            </div>
           </div>
 
         </div>
