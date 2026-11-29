@@ -2,8 +2,8 @@
   <% @players.each do |status, players| %>
     <% next if players.blank? %>
 
-    <section class="mt-0 mb-5">
-      <h2 class="text-3xl my-6"><%= player_status(status) %></h2>
+    <section class="mt-0 px-4 mb-12">
+      <h2 class="text-3xl mb-12"><%= player_status(status) %></h2>
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <% players.each do |player| %>
