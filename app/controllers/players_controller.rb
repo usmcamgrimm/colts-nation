@@ -1,12 +1,39 @@
 class PlayersController < ApplicationController
+  ALLOWED_STATUSES = [
+    "Active",
+    "PS",
+    "IR",
+    "IRDR",
+    "NFI",
+    "PSI RF",
+    "Suspended",
+    "Suspended - Commissioner",
+    "Exempt",
+    "UDP"
+  ].freeze
+
   def index
     @result = ColtsNation::ApiClient.fetch_players
 
     if @result&.success?
-      @players = @result.players.group_by do |player|
-        stats = player["season_stats"]
-        current_year_stats = stats&.max_by { |s| s["year"].to_i } || stats&.first
-        current_year_stats&.dig("status") || player["status"] || "Unknown"
+      raw_players = @result.players || []
+
+      @current_season = raw_players
+        .flat_map { |player| player["season_stats"] || [] }
+        .map { |stat| stat["year"].to_i }
+        .max
+
+      filtered_players = raw_players.select do |player|
+        season_stat = (player["season_stats"] || []).find { |s| s["year"].to_i == @current_season }
+        next false unless season_stat
+
+        status = season_stat["status"].presence || player["status"]
+        ALLOWED_STATUSES.include?(status)
+      end
+
+      @players = filtered_players.group_by do |player|
+        season_stat = (player["season_stats"] || []).find { |s| s["year"].to_i == @current_season }
+        season_stat["status"].presence || player["status"] || "Unknown"
       end
     else
       @players = {}
