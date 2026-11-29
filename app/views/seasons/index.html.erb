@@ -2,11 +2,11 @@
 
   <% if @seasons.present? %>
     <div class="flex flex-col items-start mb-6">
-      <label for="season-year-select" class="text-anvil-black/70">Year</label>
+      <label for="season-year-select" class="text-anvil-black/70">Select Year</label>
       <select id="season-year-select"
               data-season-filter-target="select"
               data-action="change->season-filter#filter"
-              class="border border-speed-blue rounded ps-1 pe-12 py-2 text-base font-semibold text-speed-blue bg-white">
+              class="border border-speed-blue rounded ps-1 pe-24 py-2 text-base font-semibold text-speed-blue bg-white">
         <% @seasons.each_with_index do |(year, _games), idx| %>
           <option value="<%= year %>" <%= "selected" if idx == 0 %>>
             <%= year %>

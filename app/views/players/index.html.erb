@@ -1,55 +1,83 @@
-<div class="max-w-8xl mx-auto mt-6">
-  <% @players.each do |status, players| %>
-    <% next if players.blank? %>
+<div class="max-w-8xl mx-auto mt-6" data-controller="season-filter">
+  <% if @seasons_players.present? %>
+    <div class="px-4 mb-12">
+      <div class="flex flex-col items-start mb-6">
+        <label for="player-season-select" class="text-anvil-black/70">Select Year</label>
+        <select id="player-season-select"
+                data-season-filter-target="select"
+                data-action="change->season-filter#filter"
+                class="border border-speed-blue rounded ps-1 pe-24 py-2 text-base font-semibold text-speed-blue bg-white">
+          <% @seasons_players.each_with_index do |(year, _statuses), idx| %>
+            <option value="<%= year %>" <%= "selected" if idx == 0 %>>
+              <%= year %>
+            </option>
+          <% end %>
+        </select>
+      </div>
+    </div>
 
-    <section class="mt-0 px-4 mb-12">
-      <h2 class="text-3xl mb-12"><%= player_status(status) %></h2>
+    <% @seasons_players.each_with_index do |(year, players_by_status), idx| %>
+      <div data-season-filter-target="season"
+           data-year="<%= year %>"
+           class="<%= 'hidden' unless idx == 0 %>">
+        <% players_by_status.each do |status, players| %>
+          <% next if players.blank? %>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <% players.each do |player| %>
-          <% latest_stat = player["season_stats"]&.max_by { |s| s["year"].to_i } || player["season_stats"]&.first || {} %>
-          <% exp = latest_stat["exp"] %>
+          <section class="mt-0 px-4 mb-12">
+            <h2 class="text-3xl mb-12"><%= player_status(status) %></h2>
 
-          <%# Player Cards %>
-          <div class="w-full bg-white rounded-lg border border-speed-blue shadow-md hover:shadow-lg transition-shadow duration-200 p-5 flex items-center gap-5">
-            
-            <%# Player Images %>
-            <div class="w-[150px] h-[100px] flex-shrink-0 flex items-center justify-center overflow-hidden">
-              <% if player["photo"].present? %>
-                <%= image_tag player["photo"], alt: player["name"], class: "w-full h-full object-contain" %>
-              <% else %>
-                <span class="text-xs">No Photo</span>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <% players.each do |player| %>
+                <% season_stat = (player["season_stats"] || []).find { |s| s["year"].to_i == year } ||
+                                 player["season_stats"]&.max_by { |s| s["year"].to_i } ||
+                                 player["season_stats"]&.first || {} %>
+                <% exp = season_stat["exp"] %>
+
+                <%# Player Cards %>
+                <div class="w-full bg-white rounded-lg border border-speed-blue shadow-md hover:shadow-lg transition-shadow duration-200 p-5 flex items-center gap-5">
+
+                  <%# Player Images %>
+                  <div class="w-[150px] h-[100px] flex-shrink-0 flex items-center justify-center overflow-hidden">
+                    <% if player["photo"].present? %>
+                      <%= image_tag player["photo"], alt: player["name"], class: "w-full h-full object-contain" %>
+                    <% else %>
+                      <span class="text-xs">No Photo</span>
+                    <% end %>
+                  </div>
+
+                  <%# Player Details %>
+                  <div class="flex-1 min-w-0 text-left">
+                    <%# Name %>
+                    <h3 class="text-xl font-bold text-speed-blue leading-snug">
+                      <%= link_to player["name"], player_path(player["name"].parameterize), class: "hover:underline" %>
+                    </h3>
+
+                    <%# Number - Position %>
+                    <p class="my-1">
+                      <%= season_stat["number"].presence || "--" %> &bull; <%= season_stat["position"].presence || "--" %>
+                    </p>
+
+                    <%# College %>
+                    <% if player["college"].present? %>
+                      <p class="text-sm">
+                        College: <%= player["college"] %>
+                      </p>
+                    <% end %>
+
+                    <%# Experience %>
+                    <p class="text-sm">
+                      Experience: <%= exp.to_i == 0 ? "Rookie" : "#{exp} yrs" %>
+                    </p>
+                  </div>
+
+                </div>
               <% end %>
             </div>
-
-            <%# Player Details %>
-            <div class="flex-1 min-w-0 text-left">
-              <%# Name %>
-              <h3 class="text-xl font-bold text-speed-blue leading-snug">
-                <%= link_to player["name"], player_path(player["name"].parameterize), class: "hover:underline" %>
-              </h3>
-
-              <%# Number - Position %>
-              <p class="my-1">
-                <%= latest_stat["number"].presence || "--" %> &bull; <%= latest_stat["position"].presence || "--" %>
-              </p>
-
-              <%# College %>
-              <% if player["college"].present? %>
-                <p class="text-sm">
-                  College: <%= player["college"] %>
-                </p>
-              <% end %>
-
-              <%# Experience %>
-              <p class="text-sm">
-                Experience: <%= exp.to_i == 0 ? "Rookie" : "#{exp} yrs" %>
-              </p>
-            </div>
-
-          </div>
+          </section>
         <% end %>
       </div>
-    </section>
+    <% end %>
+  <% else %>
+    <p class="px-4 text-anvil-black/70">No player data available.</p>
   <% end %>
 </div>

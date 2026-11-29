@@ -18,25 +18,31 @@ class PlayersController < ApplicationController
     if @result&.success?
       raw_players = @result.players || []
 
-      @current_season = raw_players
+      years = raw_players
         .flat_map { |player| player["season_stats"] || [] }
         .map { |stat| stat["year"].to_i }
-        .max
+        .uniq
+        .sort
+        .reverse
 
-      filtered_players = raw_players.select do |player|
-        season_stat = (player["season_stats"] || []).find { |s| s["year"].to_i == @current_season }
-        next false unless season_stat
+      @seasons_players = years.each_with_object({}) do |year, hash|
+        matching_players = raw_players.select do |player|
+          stat = (player["season_stats"] || []).find { |s| s["year"].to_i == year }
+          next false unless stat
 
-        status = season_stat["status"].presence || player["status"]
-        ALLOWED_STATUSES.include?(status)
-      end
+          status = stat["status"].presence || player["status"]
+          ALLOWED_STATUSES.include?(status)
+        end
 
-      @players = filtered_players.group_by do |player|
-        season_stat = (player["season_stats"] || []).find { |s| s["year"].to_i == @current_season }
-        season_stat["status"].presence || player["status"] || "Unknown"
+        grouped_by_status = matching_players.group_by do |player|
+          stat = (player["season_stats"] || []).find { |s| s["year"].to_i == year }
+          stat["status"].presence || player["status"] || "Unknown"
+        end
+
+        hash[year] = grouped_by_status if grouped_by_status.any?
       end
     else
-      @players = {}
+      @seasons_players = {}
       error_type = @result&.error || :network_error
 
       flash[:alert] = if error_type == :upstream_error
