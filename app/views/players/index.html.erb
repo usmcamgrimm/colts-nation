@@ -49,7 +49,7 @@
                   <div class="flex-1 min-w-0 text-left">
                     <%# Name %>
                     <h3 class="text-xl font-bold text-speed-blue leading-snug">
-                      <%= link_to player["name"], player_path(player["name"].parameterize), class: "hover:underline" %>
+                      <%= link_to player["name"], player_path(player["name"].parameterize, year: year), class: "hover:underline" %>
                     </h3>
 
                     <%# Number - Position %>

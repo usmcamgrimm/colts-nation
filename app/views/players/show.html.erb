@@ -50,9 +50,9 @@
       Season Stats
     </h2>
 
-    <% if @player["season_stats"].present? %>
+    <% if @season_stat.present? %>
       <div class="space-y-6">
-        <% @player["season_stats"].each do |stat| %>
+        <% @season_stats.each do |stat| %>
           <div class="bg-facemask-gray/7 p-6 rounded-lg space-y-4">
             <h3 class="font-title text-xl mb-3">
               <%= stat["year"] %> Season

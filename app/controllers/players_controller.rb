@@ -57,11 +57,18 @@ class PlayersController < ApplicationController
     @result = ColtsNation::ApiClient.fetch_players
 
     if @result&.success?
-      @player = @result.players.find do |player|
+      @player = (@result.players || []).find do |player|
         player["name"]&.parameterize == params[:id]
       end
     end
 
-    redirect_to players_path, alert: "Player not found." unless @player
+    if @player
+      stats = @player["season_stats"] || []
+      @selected_year = params[:year].present? ? params[:year].to_i : stats.map { |s| s["year"].to_i }.max
+      @season_stats = stats.select { |s| s["year"].to_i == @selected_year }
+      @season_stat = @season_stats.first || {}
+    else
+      redirect_to players_path, alert: "Player not found."
+    end
   end
 end
