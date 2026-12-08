@@ -22,8 +22,7 @@ gem "tailwindcss-rails", ">= 4.7"
 gem "jbuilder", ">= 2.15.1"
 gem "httparty", ">= 0.24.3"
 gem "dotenv-rails", ">= 3.2"
-
-# Webmock for testing
+gem "ruby-vips", "~> 2.3"
 
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
