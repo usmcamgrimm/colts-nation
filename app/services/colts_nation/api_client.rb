@@ -2,7 +2,7 @@ module ColtsNation
   class ApiClient
     include HTTParty
     BASE_URI = ENV.fetch("COLTS_API_URL", "https://colts-api.onrender.com")
-    default_timeout 30 # allow for cold start on Render
+    default_timeout 65 # allow for cold start on Render
 
     Result = Struct.new(:players, :seasons, :error, keyword_init: true) do
       def success? = error.nil?
