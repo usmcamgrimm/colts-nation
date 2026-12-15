@@ -69,7 +69,7 @@
                 <div class="grid grid-cols-2 gap-4 text-sm md:text-base">
                   <% keys.each do |key| %>
                     <div class="flex justify-between border-b border-facemask-gray/40 pb-1 pr-2">
-                      <span><%= display_stat_labels(key) %>:</span>
+                      <%= tooltip_label(key, category_name) %>
                       <span class="font-semibold"><%= stat[key].presence || "0" %></span>
                     </div>
                   <% end %>
