@@ -17,7 +17,8 @@ module PlayersHelper
   end
 
   STAT_CATEGORIES = {
-    "Passing" => %w[games pass_att comp comp_pct pass_yards pass_ypg pass_td pass_long sacked int qb_rtng],
+    "" => %w[games],
+    "Passing" => %w[pass_att comp comp_pct pass_yards pass_ypg pass_td pass_long sacked int qb_rtng],
     "Rushing" => %w[rush_att rush_yds rush_ypc rush_ypg rush_long rush_td off_fumble],
     "Receiving" => %w[rec_targets rec rec_yds rec_ypc rec_yac rec_long rec_ypg rec_td off_fumble],
     "Defense" => %w[tackles solo_tackles assist tackles_loss def_sacks pass_def def_fumble fumble_rec def_int def_td],
@@ -127,7 +128,7 @@ module PlayersHelper
   end
 
   STAT_TOOLTIPS = {
-    [ "Passing", "GAMES" ] => "Games Played",
+    [ "GAMES" ] => "Games Played",
     [ "Passing", "ATT" ] => "Pass Attempts",
     [ "Passing", "COMP" ] => "Completions",
     [ "Passing", "COMP%" ] => "Completion Percent",
